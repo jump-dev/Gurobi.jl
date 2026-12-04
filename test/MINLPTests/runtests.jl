@@ -12,6 +12,7 @@ using Test
     optimizer = MINLPTests.JuMP.optimizer_with_attributes(
         Gurobi.Optimizer,
         "TimeLimit" => 60.0,
+        "BarQCPConvTol" => 1e-8,
     )
     MINLPTests.test_nlp_cvx_expr(
         optimizer;
