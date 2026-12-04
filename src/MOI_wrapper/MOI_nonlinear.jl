@@ -32,7 +32,7 @@ if _supports_nonlinear()
 else
     const _OPCODE_MAP = Dict()
 end
-const _OPERATOR_LOOKUP =
+const _OPCODE_TO_SYMBOL =
     Dict(opcode => symbol for (symbol, opcode) in _OPCODE_MAP)
 
 function MOI.supports_constraint(
@@ -628,10 +628,10 @@ function _opcodes_to_nonlinear_function(
             push!(fcns, 0.0)
         elseif opcode[i] == GRB_OPCODE_MULTIPLY && isempty(args[i])
             push!(fcns, 1.0)
-        elseif opcode[i] in keys(_OPERATOR_LOOKUP)
+        elseif opcode[i] in keys(_OPCODE_TO_SYMBOL)
             push!(
                 fcns,
-                MOI.ScalarNonlinearFunction(_OPERATOR_LOOKUP[opcode[i]], Any[]),
+                MOI.ScalarNonlinearFunction(_OPCODE_TO_SYMBOL[opcode[i]], Any[]),
             )
         else
             throw(ArgumentError("Unrecognized opcode $(opcode[i])"))
