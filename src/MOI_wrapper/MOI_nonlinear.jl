@@ -32,7 +32,8 @@ if _supports_nonlinear()
 else
     const _OPCODE_MAP = Dict()
 end
-const _OPERATOR_LOOKUP = Dict(opcode => symbol for (symbol, opcode) in _OPCODE_MAP)
+const _OPERATOR_LOOKUP =
+    Dict(opcode => symbol for (symbol, opcode) in _OPCODE_MAP)
 
 function MOI.supports_constraint(
     ::Optimizer,
@@ -348,7 +349,8 @@ function MOI.add_constraint(
         _check_ret(model, ret)
         _require_update(model, model_change = true)
         model.last_constraint_index += 1
-        info = _NLConstraintInfo(length(model.nl_constraint_info) + 1, s, nothing)
+        info =
+            _NLConstraintInfo(length(model.nl_constraint_info) + 1, s, nothing)
     else
         # Add resultant variable. We don't use MOI.add_constrained_variable because
         # we don't want it to show up in the bound constraints, etc.
@@ -356,7 +358,8 @@ function MOI.add_constraint(
         lb, ub = _bounds(s)
         lb = something(lb, -Inf)
         ub = something(ub, Inf)
-        ret = GRBaddvar(model, 0, C_NULL, C_NULL, 0.0, lb, ub, GRB_CONTINUOUS, "")
+        ret =
+            GRBaddvar(model, 0, C_NULL, C_NULL, 0.0, lb, ub, GRB_CONTINUOUS, "")
         _check_ret(model, ret)
         ret = GRBaddgenconstrNL(
             model,
@@ -485,12 +488,7 @@ function MOI.set(
     info.name = name
     key = _GUROBI_VERSION >= v"14" ? "NLCName" : "GenConstrName"
     if length(name) <= GRB_MAX_NAMELEN
-        ret = GRBsetstrattrelement(
-            model,
-            key,
-            Cint(info.row - 1),
-            name,
-        )
+        ret = GRBsetstrattrelement(model, key, Cint(info.row - 1), name)
         _check_ret(model, ret)
         _require_update(model, attribute_change = true)
     end
@@ -510,11 +508,16 @@ function MOI.get(
     valueP = Ref{Cdouble}()
     if _GUROBI_VERSION >= v"14"
         if attr.result_index > 1
-            throw(ArgumentError("Cannot get ConstraintPrimal for result_index > 1"))
+            throw(
+                ArgumentError(
+                    "Cannot get ConstraintPrimal for result_index > 1",
+                ),
+            )
         end
         slackP = Ref{Cdouble}()
         rhsP = Ref{Cdouble}()
-        ret = GRBgetdblattrelement(model, "NLCSlack", Cint(info.row - 1), slackP)
+        ret =
+            GRBgetdblattrelement(model, "NLCSlack", Cint(info.row - 1), slackP)
         _check_ret(model, ret)
         ret = GRBgetdblattrelement(model, "NLCRHS", Cint(info.row - 1), rhsP)
         _check_ret(model, ret)
@@ -530,7 +533,12 @@ function MOI.get(
             )
             key = _XN
         end
-        ret = GRBgetdblattrelement(model, key, Cint(info.resvar_index - 1), valueP)
+        ret = GRBgetdblattrelement(
+            model,
+            key,
+            Cint(info.resvar_index - 1),
+            valueP,
+        )
         _check_ret(model, ret)
     end
     return valueP[]
@@ -553,12 +561,15 @@ function MOI.set(
     f::F,
 ) where {F<:MOI.ScalarNonlinearFunction}
     if _GUROBI_VERSION < v"14"
-        throw(ArgumentError(
-            "Gurobi $(_GUROBI_VERSION) does not support nonlinear objectives"
-        ))
+        throw(
+            ArgumentError(
+                "Gurobi $(_GUROBI_VERSION) does not support nonlinear objectives",
+            ),
+        )
     end
     _update_if_necessary(model)
-    if model.objective_type in (_SINGLE_VARIABLE, _SCALAR_AFFINE, _SCALAR_QUADRATIC)
+    if model.objective_type in
+       (_SINGLE_VARIABLE, _SCALAR_AFFINE, _SCALAR_QUADRATIC)
         # Zero out existing affine objective
         pNumVars = Ref{Cint}(0)
         ret = GRBgetintattr(model, "NumVars", pNumVars)
@@ -584,13 +595,7 @@ function MOI.set(
     data = Cdouble[]
     parent = Cint[]
     _process_nonlinear(model, f, opcode, data, parent)
-    ret = GRBsetnlobj(
-        model,
-        length(opcode),
-        opcode,
-        data,
-        parent,
-    )
+    ret = GRBsetnlobj(model, length(opcode), opcode, data, parent)
     _check_ret(model, ret)
     _require_update(model, attribute_change = true, model_change = true)
     model.objective_type = _SCALAR_NONLINEAR
@@ -608,7 +613,7 @@ function _opcodes_to_nonlinear_function(
     for (i_node, i_parent) in enumerate(parent)
         if i_parent >= 0
             # Parent indices are zero-indexed
-            push!(args[i_parent + 1], i_node)
+            push!(args[i_parent+1], i_node)
         end
     end
     fcns = Any[]
@@ -624,10 +629,10 @@ function _opcodes_to_nonlinear_function(
         elseif opcode[i] == GRB_OPCODE_MULTIPLY && isempty(args[i])
             push!(fcns, 1.0)
         elseif opcode[i] in keys(_OPERATOR_LOOKUP)
-            push!(fcns, MOI.ScalarNonlinearFunction(
-                _OPERATOR_LOOKUP[opcode[i]],
-                Any[],
-            ))
+            push!(
+                fcns,
+                MOI.ScalarNonlinearFunction(_OPERATOR_LOOKUP[opcode[i]], Any[]),
+            )
         else
             throw(ArgumentError("Unrecognized opcode $(opcode[i])"))
         end
@@ -646,34 +651,24 @@ function MOI.get(
     ::MOI.ObjectiveFunction{MOI.ScalarNonlinearFunction},
 )
     if _GUROBI_VERSION < v"14"
-        throw(ArgumentError(
-            "Gurobi $(_GUROBI_VERSION) does not support nonlinear objectives"
-        ))
+        throw(
+            ArgumentError(
+                "Gurobi $(_GUROBI_VERSION) does not support nonlinear objectives",
+            ),
+        )
     end
     _update_if_necessary(model)
     nnodesP = Ref{Cint}(-1)
     opcode = C_NULL
     data = C_NULL
     parent = C_NULL
-    ret = GRBgetnlobj(
-        model,
-        nnodesP,
-        opcode,
-        data,
-        parent,
-    )
+    ret = GRBgetnlobj(model, nnodesP, opcode, data, parent)
     @assert nnodesP[] >= 0
     _check_ret(model, ret)
     opcode = zeros(Cint, nnodesP[])
     data = zeros(Cdouble, nnodesP[])
     parent = zeros(Cint, nnodesP[])
-    ret = GRBgetnlobj(
-        model,
-        nnodesP,
-        opcode,
-        data,
-        parent,
-    )
+    ret = GRBgetnlobj(model, nnodesP, opcode, data, parent)
     _check_ret(model, ret)
     c_vindex_lookup = Dict(
         (info.column - 1) => info.index for info in values(model.variable_info)
