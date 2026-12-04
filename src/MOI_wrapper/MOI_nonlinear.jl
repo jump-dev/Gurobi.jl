@@ -631,7 +631,10 @@ function _opcodes_to_nonlinear_function(
         elseif opcode[i] in keys(_OPCODE_TO_SYMBOL)
             push!(
                 fcns,
-                MOI.ScalarNonlinearFunction(_OPCODE_TO_SYMBOL[opcode[i]], Any[]),
+                MOI.ScalarNonlinearFunction(
+                    _OPCODE_TO_SYMBOL[opcode[i]],
+                    Any[],
+                ),
             )
         else
             throw(ArgumentError("Unrecognized opcode $(opcode[i])"))
