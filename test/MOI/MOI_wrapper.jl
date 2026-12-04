@@ -1894,7 +1894,8 @@ function test_nonlinear_objective()
     )
     if Gurobi._GUROBI_VERSION < v"14"
         @test_throws(
-            ArgumentError, MOI.set(model, MOI.ObjectiveFunction{typeof(f)}(), f)
+            ArgumentError,
+            MOI.set(model, MOI.ObjectiveFunction{typeof(f)}(), f)
         )
         return
     end
@@ -2040,15 +2041,23 @@ end
 function test_nonlinear_get_nonlinear_objective()
     model = Gurobi.Optimizer(GRB_ENV)
     x = MOI.add_variables(model, 2)
-    f = MOI.ScalarNonlinearFunction(:+,
+    f = MOI.ScalarNonlinearFunction(
+        :+,
         Any[
-            MOI.ScalarNonlinearFunction(:/, Any[MOI.ScalarNonlinearFunction(:sin, Any[x[1]]), x[1]]),
-            MOI.ScalarNonlinearFunction(:^, Any[MOI.ScalarNonlinearFunction(:cos, Any[x[2]]), 3.0]),
+            MOI.ScalarNonlinearFunction(
+                :/,
+                Any[MOI.ScalarNonlinearFunction(:sin, Any[x[1]]), x[1]],
+            ),
+            MOI.ScalarNonlinearFunction(
+                :^,
+                Any[MOI.ScalarNonlinearFunction(:cos, Any[x[2]]), 3.0],
+            ),
         ],
     )
     if Gurobi._GUROBI_VERSION < v"14"
         @test_throws(
-            ArgumentError, MOI.get(model, MOI.ObjectiveFunction{typeof(f)}())
+            ArgumentError,
+            MOI.get(model, MOI.ObjectiveFunction{typeof(f)}())
         )
         return
     end

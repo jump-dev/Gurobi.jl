@@ -5,3 +5,4 @@ ignore:
   - 'src/gen100'
   - 'src/gen110'
   - 'src/gen120'
+  - 'src/gen140'
