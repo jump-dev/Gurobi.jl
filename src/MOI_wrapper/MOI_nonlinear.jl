@@ -548,11 +548,7 @@ function MOI.supports(
     ::Optimizer,
     ::MOI.ObjectiveFunction{MOI.ScalarNonlinearFunction},
 )
-    if _GUROBI_VERSION >= v"14"
-        return true
-    else
-        return false
-    end
+    return _GUROBI_VERSION >= v"14"
 end
 
 function MOI.set(
